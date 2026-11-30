@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f0e5">
+<meta name="color-scheme" content="light">
+<title>Remotion 教程拆解 · 一图流</title>
+<meta name="description" content="16 分钟完整拆解：视频模型和代码动画的分工、模型差距在哪、WorkBuddy 为什么会踩坑、动效库怎么攒、提示词为什么交给 AI 写。">
+<style>
+  :root{
+    color-scheme:light dark;
+    --track:#efe9da;
+    --duo-good:#f8fbf6;
+    --duo-bad:#fdf7f5;
+    --call:#fbf7ec;
+    --paper:#f4f0e5; --card:#fffdf7;
+    --ink:#1a1917; --ink2:#4a4438; --muted:#867d6b;
+    --line:#e2dac7; --green:#1e4a3c; --green2:#2f6b56;
+    --red:#96271f; --gold:#a8843c;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Noto Sans SC","PingFang SC","Helvetica Neue",Arial,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;padding:0 18px 72px;color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 620px at 8% -8%, #fffdf5 0%, rgba(255,253,245,0) 62%),
+      radial-gradient(900px 520px at 108% 6%, #efe8d6 0%, rgba(239,232,214,0) 58%),
+      var(--paper);
+  }
+  @media (min-width:760px){ body{padding:0 32px 104px} }
+  main{max-width:780px;margin:0 auto}
+
+  /* ---------- top nav ---------- */
+  .bar{position:fixed;inset:0 0 auto 0;z-index:60}
+  .progress{height:2px;background:transparent}
+  .progress i{display:block;height:100%;background:var(--green);transform:scaleX(0);transform-origin:0 50%}
+  .chapters{background:rgba(244,240,229,.94);backdrop-filter:saturate(1.6) blur(10px);border-bottom:1px solid var(--line)}
+  .chapters .wrap{max-width:780px;margin:0 auto;display:flex;gap:16px;overflow-x:auto;
+    padding:9px 18px;scrollbar-width:none;font-size:11px;letter-spacing:.08em;white-space:nowrap}
+  .chapters .wrap::-webkit-scrollbar{display:none}
+  .chapters a{color:var(--muted);text-decoration:none;flex:none;padding-bottom:2px;border-bottom:1.5px solid transparent}
+  .chapters a.on{color:var(--ink);border-bottom-color:var(--red)}
+  .chapters a.home{color:var(--ink);letter-spacing:.06em;padding-right:14px;margin-right:2px;
+    border-right:1px solid var(--line);border-bottom-color:transparent}
+  .chapters a.home:hover{color:var(--red)}
+  .chapters a:hover{color:var(--ink)}
+  body{padding-top:80px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:18px 0 0}
+  .kicker{display:flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.16em;color:var(--muted);flex-wrap:wrap}
+  .kicker .sq{width:6px;height:6px;background:var(--red);flex:none}
+  .kicker .sep{width:18px;height:1px;background:var(--line)}
+  h1{font-family:var(--serif);font-weight:700;margin:20px 0 0;font-size:clamp(28px,7.1vw,48px);
+    line-height:1.26;letter-spacing:.005em;text-wrap:balance}
+  h1 em{font-style:normal;color:var(--green)}
+  .deck{margin:20px 0 0;font-size:16.5px;line-height:1.92;color:var(--ink2);max-width:36em}
+  .deck b{color:var(--ink);font-weight:600;background:linear-gradient(transparent 70%, rgba(47,107,86,.20) 70%)}
+  .hero-stat{margin-top:32px;padding:24px 0 26px;border-top:1px solid var(--ink);
+    border-bottom:1px solid var(--line);display:flex;gap:14px 26px;align-items:flex-start;flex-wrap:wrap}
+  .hero-stat .big{font-family:var(--serif);font-size:clamp(42px,11vw,72px);line-height:.96;
+    color:var(--red);letter-spacing:-.02em;font-variant-numeric:tabular-nums;flex:none}
+  .hero-stat .big small{font-size:.3em;letter-spacing:.06em;margin-left:.12em;color:var(--red);opacity:.75}
+  .hero-stat p{margin:0;flex:1 1 240px;font-size:14px;line-height:1.85;color:var(--ink2)}
+  .hero-stat p span{color:var(--muted)}
+
+  /* ---------- section ---------- */
+  .sec{margin-top:52px;scroll-margin-top:76px}
+  .sec-head{display:flex;gap:14px;align-items:baseline;padding-top:14px;border-top:1px solid var(--ink)}
+  .sec-head .n{font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:var(--gold);flex:none}
+  .sec-head h2{font-family:var(--serif);font-weight:700;margin:0;font-size:clamp(20px,5.1vw,27px);
+    line-height:1.4;text-wrap:balance;min-width:0}
+  .sec-head .en{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.18em;
+    color:var(--muted);font-weight:400;margin-top:6px;text-transform:uppercase}
+  p.t{margin:16px 0 0;font-size:15.5px;line-height:1.92;color:var(--ink2)}
+  p.t b{color:var(--ink);font-weight:600}
+  .red{color:var(--red);font-weight:600}
+  .gold{color:var(--gold);font-weight:600}
+  .quote{margin:20px 0 0;padding:2px 0 2px 16px;border-left:2px solid var(--green);
+    font-family:var(--serif);font-size:17px;line-height:1.85;color:var(--green)}
+  .quote small{display:block;margin-top:8px;font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:.04em}
+
+  /* ---------- cards ---------- */
+  .card{margin-top:18px;padding:18px 16px;background:var(--card);border:1px solid var(--line);border-radius:3px}
+  .card-h{display:flex;justify-content:space-between;align-items:baseline;gap:2px 12px;margin-bottom:14px;flex-wrap:wrap}
+  .card-h h3{margin:0;font-family:var(--serif);font-size:14.5px;font-weight:700;letter-spacing:.02em;flex:1 1 auto;min-width:0}
+  .card-h span{font-size:11px;color:var(--muted);letter-spacing:.08em;margin-left:auto;text-align:right}
+
+  /* bars */
+  .bars{display:flex;flex-direction:column;gap:13px}
+  .bar-row{display:grid;grid-template-columns:96px 1fr 66px;gap:10px;align-items:center;font-size:12.5px}
+  .bar-row .bl{color:var(--ink2);line-height:1.3}
+  .track{height:14px;background:var(--track);border-radius:2px;overflow:hidden}
+  .track i{display:block;height:100%;width:0;border-radius:2px;background:var(--green);
+    transition:width 1.15s cubic-bezier(.22,.72,.2,1)}
+  .in .track i{width:var(--w)}
+  .bar-row .bv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;font-size:12.5px}
+  .bar-row.gold .track i{background:var(--gold)}
+  .bar-row.red .track i{background:var(--red)}
+  .bar-row.ghost .track i{background:var(--muted)}
+  .gap-note{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;
+    border-top:1px dashed var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .gap-note b{color:var(--red);font-size:13px;font-variant-numeric:tabular-nums}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-top:18px}
+  @media (max-width:560px){ .stats > *:last-child:nth-child(odd){grid-column:1/-1} }
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:14px 13px}
+  .stat .k{font-size:11px;color:var(--muted);letter-spacing:.06em}
+  .stat .v{font-family:var(--serif);font-size:clamp(22px,6vw,30px);line-height:1.2;margin-top:8px;
+    color:var(--green);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .stat .v.red{color:var(--red)}
+  .stat .v.gold{color:var(--gold)}
+  .stat .d{font-size:11.5px;color:var(--ink2);margin-top:7px;line-height:1.6}
+
+  /* timeline */
+  .tl{list-style:none;margin:18px 0 0;padding:0 0 0 20px;border-left:1px solid var(--line)}
+  .tl li{position:relative;padding:0 0 16px 14px}
+  .tl li:last-child{padding-bottom:0}
+  .tl li::before{content:"";position:absolute;left:-25px;top:7px;width:9px;height:9px;
+    border-radius:50%;background:var(--paper);border:1.5px solid var(--muted)}
+  .tl li.key::before{background:var(--red);border-color:var(--red)}
+  .tl .tm{display:block;font-family:var(--serif);font-size:12px;letter-spacing:.1em;color:var(--gold)}
+  .tl p{margin:3px 0 0;font-size:13.5px;line-height:1.75;color:var(--ink2)}
+  .tl p b{color:var(--ink);font-weight:600}
+
+  /* duo */
+  .duo{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+  @media (min-width:620px){ .duo{grid-template-columns:1fr 1fr} }
+  .duo-col{border:1px solid var(--line);border-radius:3px;padding:16px 14px;background:var(--card);
+    display:flex;flex-direction:column}
+  .duo-col h4{margin:0 0 4px;font-family:var(--serif);font-size:14px}
+  .duo-col .tag{font-size:10.5px;letter-spacing:.14em;margin-bottom:10px}
+  .duo-col.good .tag{color:var(--green2)}
+  .duo-col.bad .tag{color:var(--red)}
+  .duo-col ul{margin:0;padding:0;list-style:none;flex:1}
+  .duo-col li{font-size:13px;line-height:1.7;color:var(--ink2);padding-left:14px;position:relative;margin-top:8px}
+  .duo-col li::before{content:"";position:absolute;left:0;top:.7em;width:4px;height:4px;border-radius:50%;background:var(--muted)}
+  .duo-col.good{border-top:2px solid var(--green);background:var(--duo-good)}
+  .duo-col.bad{border-top:2px solid var(--red);background:var(--duo-bad)}
+  .duo-foot{margin:14px 0 0;padding-top:11px;border-top:1px solid var(--line);
+    font-family:var(--serif);font-size:13px;letter-spacing:.04em}
+  .duo-col.good .duo-foot{color:var(--green)}
+  .duo-col.bad .duo-foot{color:var(--red)}
+
+  /* finding */
+  .finding{margin-top:20px;padding:22px 16px;border:1px solid var(--ink);border-radius:3px;background:var(--card)}
+  .finding .k{font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .finding .v{font-family:var(--serif);font-size:clamp(36px,9.6vw,52px);line-height:1;color:var(--red);
+    margin-top:10px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .finding .v .from{color:var(--muted);font-size:.62em;text-decoration:line-through;
+    text-decoration-thickness:1px;letter-spacing:0}
+  .finding .v .arrow{color:var(--muted);font-size:.5em;font-weight:400;vertical-align:.18em;margin:0 .12em}
+  .finding p{margin:12px 0 0;font-size:13px;color:var(--ink2);line-height:1.8}
+
+  /* layers */
+  .layers{margin-top:18px;display:flex;flex-direction:column;gap:0}
+  .layer{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);
+    border:1px solid var(--line);border-radius:3px}
+  .layer .idx{font-family:var(--serif);font-size:11px;color:var(--gold);letter-spacing:.1em;flex:none}
+  .layer h4{margin:0;font-size:13.5px;font-weight:600}
+  .layer p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+  .times{text-align:center;font-family:var(--serif);font-size:15px;color:var(--gold);line-height:1;padding:5px 0}
+  .layer-out{margin-top:14px;padding:14px;border:1px dashed var(--red);border-radius:3px;
+    color:var(--red);font-size:13.5px;line-height:1.7;text-align:center}
+  .layer-out b{font-family:var(--serif);font-size:15px}
+
+  /* acts */
+  .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:10px;margin-top:18px}
+  .act{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:15px 14px}
+  .act .who{font-family:var(--serif);font-size:13px;color:var(--green);letter-spacing:.06em}
+  .act p{margin:8px 0 0;font-size:13px;line-height:1.8;color:var(--ink2)}
+  .act p b{color:var(--ink);font-weight:600}
+
+  /* spark */
+  .spark{margin-top:16px}
+  .spark svg{width:100%;height:auto;display:block}
+  .spark .cap{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);
+    margin-top:6px;letter-spacing:.06em}
+
+  /* callout */
+  .call{margin-top:20px;padding:16px 15px;border-left:3px solid var(--gold);background:var(--call);
+    border-radius:0 3px 3px 0;font-size:13.5px;line-height:1.85;color:var(--ink2)}
+  .call b{color:var(--ink)}
+  .call.red{border-left-color:var(--red);background:var(--duo-bad)}
+
+  /* audit */
+  .audit{margin-top:18px;display:grid;gap:10px}
+  .audit .box{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:15px 14px}
+  .audit .box h4{margin:0 0 8px;font-family:var(--serif);font-size:13.5px;display:flex;align-items:center;gap:8px}
+  .audit .box h4 i{width:7px;height:7px;border-radius:50%;flex:none;display:block}
+  .audit .ok h4 i{background:var(--green)}
+  .audit .warn h4 i{background:var(--gold)}
+  .audit .bad h4 i{background:var(--red)}
+  .audit ul{margin:0;padding:0;list-style:none}
+  .audit li{font-size:13px;line-height:1.75;color:var(--ink2);padding-left:14px;position:relative;margin-top:7px}
+  .audit li::before{content:"—";position:absolute;left:0;color:var(--muted)}
+
+  /* table */
+  .tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:12.5px}
+  .tbl th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.08em;color:var(--muted);
+    padding:8px 6px;border-bottom:1px solid var(--ink)}
+  .tbl td{padding:9px 6px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top;line-height:1.65}
+  .tbl td b{color:var(--ink)}
+  .tbl td.x{color:var(--red)}
+
+  /* footer */
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:11.5px;
+    color:var(--muted);line-height:1.9}
+  footer b{color:var(--ink2);font-weight:600}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.72,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    .rv{opacity:1;transform:none;transition:none}
+    .track i{transition:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- 深色主题（系统深色时启用，避免被浏览器强制反色） ---------- */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#12110e; --card:#1b1915;
+      --ink:#efe9dc; --ink2:#c6bda9; --muted:#8e8574;
+      --line:#332f26; --green:#7fb79f; --green2:#96c9b2;
+      --red:#e07a6d; --gold:#c9a45f;
+      --track:#2a2620; --duo-good:#17211c; --duo-bad:#241a18; --call:#1f1b13;
+    }
+    body{
+      background:
+        radial-gradient(1100px 620px at 8% -8%, #1a1813 0%, rgba(26,24,19,0) 62%),
+        radial-gradient(900px 520px at 108% 6%, #191712 0%, rgba(25,23,18,0) 58%),
+        var(--paper);
+    }
+    .chapters{background:rgba(18,17,14,.94)}
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="progress"><i id="pg"></i></div>
+  <nav class="chapters"><div class="wrap" id="nav">
+    <a class="home" href="index.html">← 全部期数</a>
+    <a href="#s1">两条路</a><a href="#s2">成本</a><a href="#s3">模型差距</a>
+    <a href="#s4">Agent 的坑</a><a href="#s5">动效库</a><a href="#s6">别写提示词</a>
+    <a href="#s7">难度在细节</a><a href="#s8">素材与特例</a><a href="#s9">可信度</a>
+  </div></nav>
+</div>
+
+<main>
+  <header class="hero">
+    <div class="kicker">
+      <span class="sq"></span><span>视频拆解</span><span class="sep"></span>
+      <span>B 站 · Remotion 教程</span><span class="sep"></span><span>16 分 06 秒</span>
+    </div>
+    <h1>从装 Skill 到做出动画，<br>全程<em>摊开</em>给你看</h1>
+    <p class="deck">
+      他自己开场就说：这期很啰嗦，没有「一个 Skill 搞定」，也没有「一句话出片」。
+      还原的是动画从探索到成型的真实过程——包括做砸的那几次。
+    </p>
+    <div class="hero-stat">
+      <div class="big">50<small>多个动画</small></div>
+      <p>上期视频里那 50 多个动画，加起来大约花了 <b>一周多</b>的额度。
+        但同一个音符跳跃动画，也有人烧掉一周还做不出来。
+        <span>— 差距不在提示词，在方法和环境</span>
+      </p>
+    </div>
+  </header>
+
+  <section class="sec rv" id="s1">
+    <div class="sec-head">
+      <span class="n">01</span>
+      <h2>先说清两条路各干什么<span class="en">Two paths</span></h2>
+    </div>
+    <p class="t">
+      Remotion 和视频生成模型不是一回事，他拿同一朵花来对比，一眼就能看出来。
+    </p>
+    <div class="duo">
+      <div class="duo-col good">
+        <h4>视频生成模型（如可灵）</h4>
+        <div class="tag">GENERATIVE</div>
+        <ul>
+          <li>神经网络直接生成画面</li>
+          <li>花朵形态、枝条生长、光影变化都自然</li>
+          <li>按<b>时长和次数</b>计费</li>
+          <li>想改一个细节，只能重新生成</li>
+        </ul>
+        <p class="duo-foot">→ 好看，但不可控</p>
+      </div>
+      <div class="duo-col bad">
+        <h4>Remotion（代码动画）</h4>
+        <div class="tag">PROCEDURAL</div>
+        <ul>
+          <li>用代码定义元素、轨迹、时间轴，逐帧渲染</li>
+          <li>同样是花，用参数控制缩放和透明度去模拟生长，<b>会生硬很多</b></li>
+          <li>按 token / 额度计费</li>
+          <li>每个参数都能改</li>
+        </ul>
+        <p class="duo-foot">→ 不够美，但完全可控</p>
+      </div>
+    </div>
+    <div class="call">
+      <b>什么时候必须用 Remotion</b>：需要精确同步的时候。他举的例子是音符跳跃——两颗光球分别代表钢琴左右手声部，
+      要随着演奏<b>精准落在对应的音符上</b>。这要求音乐节奏、音符位置、动画轨迹三者高度同步，
+      视频生成模型基本做不到。
+    </div>
+  </section>
+
+  <section class="sec rv" id="s2">
+    <div class="sec-head">
+      <span class="n">02</span>
+      <h2>成本怎么算，以及它真正的优势<span class="en">Cost &amp; reuse</span></h2>
+    </div>
+    <p class="t">
+      他没给出「哪个更便宜」的结论，因为确实算不清。
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="k">简单动画（几秒）</div><div class="v">几个积分</div><div class="d">他自己跑的实际情况</div></div>
+      <div class="stat"><div class="k">音符跳跃（约 1 分钟）</div><div class="v">30 积分</div><div class="d">反复调了几版之后的量</div></div>
+      <div class="stat"><div class="k">上期 50 多个动画</div><div class="v red">一周多</div><div class="d">同样的事有人一个动画就烧掉一周</div></div>
+    </div>
+    <div class="call red">
+      <b>但是代码可以复用，这是它比视频模型强的地方。</b>
+      做完一个动画，你留下的不只是视频，还有动画组件、运动轨迹、视觉效果、镜头设计，以及一堆可调参数。
+      下次做同类的东西，换素材、调参数就行，不用从零开始。
+    </div>
+    <div class="quote">
+      当你完成一个动画，留下的不止是视频，还有它的动画组件。
+      <small>— 视频 01:46</small>
+    </div>
+  </section>
+
+  <section class="sec rv" id="s3">
+    <div class="sec-head">
+      <span class="n">03</span>
+      <h2>模型之间的差距，不在写代码<span class="en">Where the gap is</span></h2>
+    </div>
+    <p class="t">
+      现在主流大模型做代码动画，编程水平差距其实没那么大。他说的差距在三个地方：<b>审美、运动设计、导演能力</b>。
+    </p>
+    <div class="card rv">
+      <div class="card-h"><h3>同一个动画，不同模型</h3><span>他的实测感受</span></div>
+      <div class="bars">
+        <div class="bar-row"><span class="bl">Opus 5.5</span><div class="track"><i style="--w:100%"></i></div><span class="bv">给参考就懂</span></div>
+        <div class="bar-row gold"><span class="bl">Astro（代号）</span><div class="track"><i style="--w:72%"></i></div><span class="bv">差不多</span></div>
+        <div class="bar-row red"><span class="bl">DC V4（DeepSeek）</span><div class="track"><i style="--w:28%"></i></div><span class="bv">从零做会崩</span></div>
+      </div>
+      <div class="gap-note">标准是「给一个参考视频或一种风格，能不能抓住那个感觉」</div>
+    </div>
+    <div class="call">
+      <b>但有个转折</b>：DC V4 从零做音符跳跃，效果「跟被雷劈了似的」。
+      可如果先把 Opus 做好的模板（运动轨迹、视觉设计、镜头参数、Composition）交给它参考，
+      <b>出来的效果就正常了</b>。
+    </div>
+    <div class="call red">
+      这就是这期最值钱的一句潜台词：<b>模型不够强的时候，模板补上。</b>
+      差距不一定靠换更贵的模型解决，靠的是先把一个做对，再让它照着做。
+    </div>
+  </section>
+
+  <section class="sec rv" id="s4">
+    <div class="sec-head">
+      <span class="n">04</span>
+      <h2>Agent 框架的坑：同一个模型，换个壳就不行<span class="en">The Agent trap</span></h2>
+    </div>
+    <p class="t">
+      这是他花了最多字数讲的一段，也确实是最容易被忽略的。
+    </p>
+    <div class="call red">
+      很多人反馈：用 WorkBuddy 做 Remotion，动不动跑一两个小时、消耗几百积分，最后还失败。
+      可同一个项目、同样的提示词，搬到 Claude Code 里跑，<b>很顺利就完成了</b>。
+    </div>
+    <p class="t">
+      原因在 WorkBuddy 的运行环境对 Remotion 不友好，导致模型不停掉进环境坑：
+      换路径、写错命令、撞上环境限制。动画越复杂，这种摩擦越明显。
+    </p>
+    <div class="quote">
+      很多时候，坑是模型踩的，但锅是 Agent 的。
+      <small>— 视频 04:03</small>
+    </div>
+    <div class="call">
+      他的建议是给 WorkBuddy 加一段提示词规避这些坑。
+      <b>我的补充：这段提示词是治症状的，治不了根。</b>
+      真要稳定做 Remotion，一开始就选对环境更合适的 Agent，比事后打补丁省事。
+    </div>
+  </section>
+
+  <section class="sec rv" id="s5">
+    <div class="sec-head">
+      <span class="n">05</span>
+      <h2>准备：装 Skill，并且只建一个项目<span class="en">Setup</span></h2>
+    </div>
+    <div class="layers">
+      <div class="layer"><span class="idx">01</span><div><h4>装官方 Skill</h4><p>Remotion 的 Skill 合集，最常用的是 <b>Remotion Best Practice</b></p></div></div>
+      <div class="times">↓</div>
+      <div class="layer"><span class="idx">02</span><div><h4>检查基础运行环境</h4><p>让 Agent 自己查，别自己猜</p></div></div>
+      <div class="times">↓</div>
+      <div class="layer"><span class="idx">03</span><div><h4>建一个长期项目，叫「动效库」</h4><p>以后所有动画都在里面做，每个动画一个子文件夹</p></div></div>
+    </div>
+    <div class="call red">
+      <b>为什么只建一个，不每个动画新建一个</b><br>
+      Remotion 本质是个 React 前端项目。每做一个动画就新建项目，Agent 就得重新初始化、装依赖、配环境——
+      <b>动画还没开始，额度已经烧掉一截，硬盘还平白多占一套依赖</b>。
+    </div>
+    <div class="call">
+      他攒了很久的动效库，其实是<b>自己的动画资产库</b>。想复用某个效果，回到那个对话里继续提需求就行；
+      不想消耗这家额度了，换个 Agent 打开同一个项目也一样。
+      <br><br>至于把动效库升级成「工作台」，他建议<b>等流程稳定了再折腾</b>，不然来回搭来回改，纯给自己添堵。
+    </div>
+  </section>
+
+  <section class="sec rv" id="s6">
+    <div class="sec-head">
+      <span class="n">06</span>
+      <h2>他很少写提示词，这事儿交给 AI<span class="en">Don't write prompts</span></h2>
+    </div>
+    <p class="t">
+      开场他先答了三个最常被问的问题：提示词是什么、用什么 Skill、花多少 token。
+      第一个答案很干脆：<b>我很少自己写提示词，我跟 AI 聊需求，让它帮我写。</b>
+    </p>
+    <div class="audit">
+      <div class="box ok">
+        <h4><i></i>一、说清需求，比研究提示词重要</h4>
+        <ul>
+          <li>Remotion 就是个前端项目，AI 比你更懂技术、语言和实现方案</li>
+          <li>你真正要做的，是让它理解你想要什么</li>
+        </ul>
+      </div>
+      <div class="box ok">
+        <h4><i></i>二、给参考动画，比文字描述有效</h4>
+        <ul>
+          <li>刷到喜欢的视频就存下来，发给 AI 问「这个能用 Remotion 做吗」</li>
+          <li>接着问「需要准备什么素材」，它会告诉你缺 MIDI、曲谱、MusicXML 这些文件</li>
+          <li>连选曲和资料下载地址都可以让它找——他做音符跳跃时，AI 推荐了巴赫的 C 大调前奏曲</li>
+        </ul>
+      </div>
+      <div class="box warn">
+        <h4><i></i>三、他是真的把调研也外包了</h4>
+        <ul>
+          <li>前期调研全在 ChatGPT 里做，纯粹为了<b>省 Codex 的额度</b></li>
+          <li>聊完方案，提示词也由 GPT 写，他只负责把素材丢进项目</li>
+        </ul>
+      </div>
+    </div>
+    <div class="quote">
+      现在不少 AI 分享，不讲实际探索的过程和方法，只展现好看的结果，还有让 AI 倒推整理的提示词。
+      因为把真实的探索过程讲出来，一下子就没那么神了，也就那么回事。
+      <small>— 视频 08:44</small>
+    </div>
+  </section>
+
+  <section class="sec rv" id="s7">
+    <div class="sec-head">
+      <span class="n">07</span>
+      <h2>难度不由复杂度决定，由需求精度决定<span class="en">Precision is the cost</span></h2>
+    </div>
+    <p class="t">
+      这是全片我最认同的一条，也是新手最容易误判的地方。
+    </p>
+    <div class="duo">
+      <div class="duo-col good">
+        <h4>开放的需求，反而好做</h4>
+        <div class="tag">LOOSE</div>
+        <ul>
+          <li>40 秒简笔风格动画，只给风格、内容让它发挥 → <b>第一版就 OK</b></li>
+          <li>诺奖科普动画 2 分半 → <b>几乎一版定稿</b></li>
+          <li>原因：AI 有大量自由创作空间</li>
+        </ul>
+        <p class="duo-foot">→ 两三版就过</p>
+      </div>
+      <div class="duo-col bad">
+        <h4>抠细节的需求，几秒也难</h4>
+        <div class="tag">TIGHT</div>
+        <ul>
+          <li>地图转场只有短短几秒</li>
+          <li>但地图大小、倾斜角度、模块透明度、镜头推进时机和速度，每样都有要求</li>
+          <li>AI 已经做得很好看了，某个细节不对，就还得调</li>
+        </ul>
+        <p class="duo-foot">→ 几个参数能磨你半天</p>
+      </div>
+    </div>
+    <div class="call">
+      <b>这种情况的解法</b>：调出 Remotion Studio，让 Agent 把要调的地方做成可编辑参数，
+      然后在可视化界面里自己拖。不用每个细节都来回跟 Agent 说。
+      <br><br><b>但动手之前，先让 Agent 用 Git 存一个版本</b>——Studio 里调的参数会直接写回项目代码，改坏了能退回去。
+    </div>
+  </section>
+
+  <section class="sec rv" id="s8">
+    <div class="sec-head">
+      <span class="n">08</span>
+      <h2>素材、手绘、地图，几个具体场景<span class="en">Specific cases</span></h2>
+    </div>
+    <div class="audit">
+      <div class="box ok">
+        <h4><i></i>图片素材从哪来</h4>
+        <ul>
+          <li>Codex 内置 Image Gen，可调 OpenAI 的图片模型</li>
+          <li>WorkBuddy 也内置，可调混元的图片模型</li>
+          <li>Claude Code 没有内置生图，他配了一个 Codex Image 的 Skill——需要素材时"摇 Codex 起来帮忙"</li>
+          <li><b>做之前先让 AI 出静态图看方向</b>，比直接做动画省事；关键人物做成透明底 PNG 给它用</li>
+        </ul>
+      </div>
+      <div class="box warn">
+        <h4><i></i>手绘风格分两种</h4>
+        <ul>
+          <li><b>线条简单的</b>：做 SVG，让线条沿路径一点点显现——很适合</li>
+          <li><b>画面复杂的</b>：SVG 路径数量多、顺序乱，效果会崩。他亲自试过，失败</li>
+          <li>复杂画面的正解是用画笔或遮罩模拟手绘，走到哪显到哪</li>
+          <li>他承认这招「能看出来是假装在画画」，想要更真实的另有 Skill，但很吃 token</li>
+        </ul>
+      </div>
+      <div class="box ok">
+        <h4><i></i>真实地图：高德 API</h4>
+        <ul>
+          <li>去高德开放平台申请，创建应用、选出行、添加 Key</li>
+          <li>选<b>外部服务</b>就够用（拿地理数据和静态地图图）；JS API 是给网页嵌交互地图用的</li>
+          <li>个人用免费额度完全够</li>
+          <li><b>Key 别直接发在对话里</b>——让 Agent 配好 .env，你自己填</li>
+        </ul>
+      </div>
+      <div class="box bad">
+        <h4><i></i>放进 PPT 会踩的坑</h4>
+        <ul>
+          <li>可以放，PPT 支持插视频</li>
+          <li>但动画里有阴影或半透明时，可能出黑边、锯齿</li>
+          <li>解法：提前告诉 Agent 要透明背景，输出带透明通道的格式</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec rv" id="s9">
+    <div class="sec-head">
+      <span class="n">09</span>
+      <h2>我的判断<span class="en">What holds up</span></h2>
+    </div>
+    <div class="audit">
+      <div class="box ok">
+        <h4><i></i>站得住</h4>
+        <ul>
+          <li><b>他讲的是失败的过程</b>：SVG 路径做砸、WorkBuddy 踩坑、AI 生成的 SVG 乱七八糟——这些比成功案例有用得多</li>
+          <li>「难度由需求精度决定，不由复杂度决定」这条，做过的人都懂，新手很难自己想到</li>
+          <li>「动效库」这个做法是真正的资产积累，比攒提示词有价值得多</li>
+        </ul>
+      </div>
+      <div class="box warn">
+        <h4><i></i>要打折</h4>
+        <ul>
+          <li><b>模型的代称很乱</b>：Opus 5.5、Astro、S2、DC V4 混着讲，观众对不上号，我也不确定 Astro 具体是哪家的</li>
+          <li>「50 多个动画一周额度」和「一个动画一周额度」放在一起讲，<b>但没有同一基准的对比</b>，只能算轶事</li>
+          <li>16 分钟塞了太多东西，高德、PPT、透明底这些基本一句带过，实际操作还得自己试</li>
+        </ul>
+      </div>
+      <div class="box bad">
+        <h4><i></i>一个反问（他没正面回答）</h4>
+        <ul>
+          <li>既然 DC V4 有了模板就能做出正常效果，<b>那到底是模型能力重要，还是模板重要？</b>
+            他前半段一直在比模型，后半段又证明模板能补差距——这两个结论是打架的，他没调和</li>
+          <li>更实际的：一套动效库攒到能用，<b>前期投入要多少额度和时间</b>？他只说「长期积累」，没给数字</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card rv">
+      <div class="card-h"><h3>转写存疑清单</h3><span>Whisper 本地转写，1.5 万字</span></div>
+      <table class="tbl">
+        <thead><tr><th>转写原文</th><th>正确内容</th></tr></thead>
+        <tbody>
+          <tr><td class="x">Wobody / 大胖鱼</td><td><b>WorkBuddy</b> / 指代模型或 Agent，未核实</td></tr>
+          <tr><td class="x">Crocco / CrowCode / Cloud Code</td><td><b>Claude Code</b></td></tr>
+          <tr><td class="x">扣带死</td><td><b>Claude</b>（额度）</td></tr>
+          <tr><td class="x">Astro / S2 / DC V4</td><td>模型代称，<b>未核实</b>具体型号；DC 应为 <b>DeepSeek</b></td></tr>
+          <tr><td class="x">可灵</td><td><b>Kling</b>（视频生成模型）</td></tr>
+          <tr><td class="x">Media、SML</td><td><b>MIDI、MusicXML</b></td></tr>
+          <tr><td class="x">浑圆的</td><td><b>混元</b>（腾讯图片模型）</td></tr>
+          <tr><td class="x">PBT</td><td><b>PPT</b></td></tr>
+          <tr><td class="x">GIF 保存版本</td><td><b>Git</b></td></tr>
+          <tr><td class="x">外部服务 / Keep</td><td><b>Web 服务</b> / <b>Key</b></td></tr>
+          <tr><td class="x">技师AI / 雕砖 / 掉出</td><td><b>其实 AI</b> / <b>雕琢</b> / <b>调出</b></td></tr>
+          <tr><td class="x">银幅跳跃</td><td><b>音符跳跃</b></td></tr>
+          <tr><td class="x">蓄视</td><td><b>叙事</b></td></tr>
+          <tr><td class="x">Operse</td><td><b>Opus</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="call">
+      <b>和前几期的连接</b>：第 03 期讲代码做视频的原理（网页 + 时间函数 + 逐帧截图），第 07 期讲 Node 这类环境要不要装。
+      这一期是同一件事的<b>工程版</b>：真做起来会卡在哪、怎么绕开、怎么攒出自己的模板。
+    </div>
+  </section>
+
+  <footer>
+    <p><b>来源</b>　B 站《Remotion 教程：从装 skill 到案例实操，完整拆解》16 分 06 秒</p>
+    <p><b>方法</b>　手机本地 Whisper 转写（714 段）＋ 38 张关键帧校正术语；本页为视觉摘要，非逐字复述</p>
+    <p><b>说明</b>　文中「存疑」条目未经独立核实，引用前请自行验证</p>
+    <p style="margin-top:14px;opacity:.75">白娘子的总结小站 ｜ 整理 · 店小二青青 ｜ 个人自用，不做商业用途 ｜ 2026-12-01</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var pg = document.getElementById('pg');
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    pg.style.transform = 'scaleX(' + (max > 0 ? h.scrollTop / max : 0) + ')';
+  }
+  addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:.14, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  var links = Array.prototype.slice.call(document.querySelectorAll('#nav a[href^="#s"]'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var navIo = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var i = secs.indexOf(e.target); if(i < 0) return;
+      links.forEach(function(l){ l.classList.remove('on'); });
+      links[i].classList.add('on');
+      var w = document.querySelector('#nav'), a = links[i];
+      if(w && a){ w.scrollTo({left: a.offsetLeft - w.clientWidth/2 + a.clientWidth/2, behavior:'smooth'}); }
+    });
+  }, {threshold:.01, rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(function(s){ if(s) navIo.observe(s); });
+})();
+</script>
+</body>
+</html>
